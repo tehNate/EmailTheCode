@@ -243,7 +243,8 @@ print_config_human() {
 }
 
 edit_value() {
-  local var="$1" label="$2" current="${!var-}" answer
+  local var="$1" label="$2" answer
+  local current="${!var-}"
   printf '%s [%s]: ' "$label" "$current" >&2
   IFS= read -r answer || answer=''
   answer=$(trim "$answer")
@@ -253,7 +254,8 @@ edit_value() {
 edit_choice() {
   local var="$1" label="$2"; shift 2
   local -a opts=("$@")
-  local current="${!var-}" answer i
+  local answer i
+  local current="${!var-}"
   printf '%s\n' "$label" >&2
   i=1
   local opt
@@ -270,7 +272,8 @@ edit_choice() {
 }
 
 edit_yesno() {
-  local var="$1" label="$2" current="${!var-}" answer
+  local var="$1" label="$2" answer
+  local current="${!var-}"
   printf '%s (yes/no) [%s]: ' "$label" "$current" >&2
   IFS= read -r answer || answer=''
   answer=$(lower "$(trim "$answer")")
@@ -322,7 +325,6 @@ interactive_menu() {
       23)
         set +e
         core_verify_mode
-        verify_code=$?
         set -e
         if [ "$JSON_OUTPUT" != "1" ]; then
           local entry name status detail critical

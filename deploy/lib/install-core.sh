@@ -182,7 +182,7 @@ core_install_app() {
     local d
     for d in src bin types docs deploy; do
       if [ -d "$src/$d" ]; then
-        rm -rf "$APP_DIR/$d"
+        rm -rf "${APP_DIR:?}/$d"
         cp -a "$src/$d" "$APP_DIR/$d"
       fi
     done
