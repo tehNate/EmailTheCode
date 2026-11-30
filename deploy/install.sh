@@ -15,7 +15,7 @@ SRC_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 # shellcheck source=lib/install-core.sh
 . "$SCRIPT_DIR/lib/install-core.sh"
 
-ETC_VERSION=$(node -p 'require("'"$SRC_DIR"'/package.json").version' 2>/dev/null || printf '0.3.0')
+ETC_VERSION=$(node -p 'require("'"$SRC_DIR"'/package.json").version' 2>/dev/null || printf '0.3.1')
 export ETC_VERSION
 
 install_usage() {

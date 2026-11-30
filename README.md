@@ -5,7 +5,7 @@
 EmailTheCode is a small email SDK and HTTP API that sends through your own
 local Postfix or an SMTP relay. It keeps the developer experience of a hosted
 email API while leaving delivery, logs, and infrastructure under your control.
-Version 0.3.0 adds a one-command installer for **local Postfix + OpenDKIM**
+Version 0.3.1 adds a one-command installer for **local Postfix + OpenDKIM**
 (no relay mode).
 
 - No vendor account required
@@ -18,8 +18,8 @@ Version 0.3.0 adds a one-command installer for **local Postfix + OpenDKIM**
 
 ## Install
 
-Current source version: **0.3.0**. The npm registry currently has **0.1.0**;
-0.2.0/0.3.0 npm/GitHub release publication is pending. Requires Node.js 18 or
+Current source version: **0.3.1**. The npm registry currently has **0.1.0**;
+install the GitHub release tarball. Requires Node.js 18 or
 newer.
 
 ### One-command server install (Ubuntu/Debian)
@@ -88,7 +88,7 @@ const mail = new Resend();
 
 ### 1. Local Postfix + OpenDKIM (installer)
 
-The 0.3.0 installer configures a send-only Postfix on loopback and OpenDKIM
+The 0.3.1 installer configures a send-only Postfix on loopback and OpenDKIM
 signing on `127.0.0.1:12301`. The API sends through `127.0.0.1:25`; Postfix signs
 and delivers directly. No external relay, no open relay, no MX changes.
 
@@ -108,7 +108,7 @@ sudo apt-get install postfix mailutils
 
 ### 3. SMTP relay (SDK-only; not configured by the installer)
 
-Set an SMTP host to use a local or remote relay. The 0.3.0 installer does not
+Set an SMTP host to use a local or remote relay. The 0.3.1 installer does not
 offer or configure this mode.
 
 ```bash
@@ -243,7 +243,7 @@ See [`docs/SETUP.md`](docs/SETUP.md) for every option and environment variable,
 
 ## DNS and deliverability
 
-A sending domain needs SPF, DKIM, DMARC, and a matching PTR record. The 0.3.0
+A sending domain needs SPF, DKIM, DMARC, and a matching PTR record. The 0.3.1
 installer generates a provider-specific walkthrough at
 `/etc/emailthecode/dnsupdate.html`. See [`docs/INSTALL.md`](docs/INSTALL.md),
 [`docs/DNS.md`](docs/DNS.md), and

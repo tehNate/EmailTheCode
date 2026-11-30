@@ -1,6 +1,6 @@
 # Install EmailTheCode (Ubuntu / Debian)
 
-EmailTheCode 0.3.0 ships a one-command installer for a **send-only local
+EmailTheCode 0.3.1 ships a one-command installer for a **send-only local
 Postfix + OpenDKIM** host. It does not configure an SMTP relay, does not change
 MX records, and does not touch an inbound mail provider.
 

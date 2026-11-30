@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- Installer verification now runs `opendkim-testkey` and reports a missing DKIM
+  TXT record as an advisory (the record cannot exist until DNS is published).
+- Hardened interactive config edits and staging cleanup.
+- No API or mail-delivery behavior change; local Postfix + OpenDKIM only.
+
 ## 0.3.0
 
 - One-command Ubuntu/Debian installer (`deploy/install.sh`) for a send-only

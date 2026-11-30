@@ -12,7 +12,7 @@ Use it from an AI agent, a provisioning script, or CI. It never prompts in
 Replace the placeholder values before sending this to an agent.
 
 ```text
-You are installing EmailTheCode 0.3.0 on an Ubuntu/Debian host.
+You are installing EmailTheCode 0.3.1 on an Ubuntu/Debian host.
 
 Use the repository's agent installer. Do not configure an SMTP relay and do not
 change MX records. The target is local Postfix + OpenDKIM only.
@@ -126,7 +126,7 @@ Automation flags:
   "status": "ok",
   "mode": "plan",
   "exit_code": 0,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "root": "/tmp/opencode/emailthecode-stage/",
   "staging": true,
   "config": {
