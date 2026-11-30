@@ -3,6 +3,11 @@
 This is a minimal outbound setup. Replace `example.com`, `mail.example.com`, and
 `192.0.2.10` with your own values. Keep private keys off the public repository.
 
+> **Prefer the installer.** `sudo bash deploy/install.sh` does all of this
+> idempotently, plus the systemd service, nginx/TLS, DNS walkthrough, and
+> verification. See [`INSTALL.md`](INSTALL.md). The manual steps below are for
+> understanding or for a non-standard host.
+
 ## Install
 
 ```bash
@@ -24,8 +29,8 @@ inet_interfaces = loopback-only
 mydestination = $myhostname, localhost.localdomain, localhost
 milter_default_action = accept
 milter_protocol = 6
-smtpd_milters = inet:127.0.0.1:8891
-non_smtpd_milters = inet:127.0.0.1:8891
+smtpd_milters = inet:127.0.0.1:12301
+non_smtpd_milters = inet:127.0.0.1:12301
 smtp_tls_security_level = may
 smtp_tls_CApath = /etc/ssl/certs
 ```
@@ -67,7 +72,7 @@ emailthecode example.com:emailthecode:/etc/opendkim/keys/example.com/emailthecod
 `/etc/opendkim.conf` essentials:
 
 ```text
-Socket inet:8891@localhost
+Socket inet:12301@localhost
 Mode sv
 SubDomains no
 Canonicalization relaxed/simple
@@ -94,12 +99,16 @@ export EMAILTHECODE_ALLOWED_FROM_DOMAINS="example.com"
 emailthecode serve
 ```
 
-Or point EmailTheCode at a relay:
+With the local Postfix setup, point EmailTheCode at the loopback SMTP port
+(this is still local Postfix, not an external relay):
 
 ```bash
 export EMAILTHECODE_SMTP_HOST=127.0.0.1
 export EMAILTHECODE_SMTP_PORT=25
 ```
+
+The installer writes these values into `/etc/emailthecode/emailthecode.env`
+automatically. Do not configure a relayhost on a send-only host.
 
 ## Test
 

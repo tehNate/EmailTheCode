@@ -3,6 +3,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const dns = require('node:dns').promises;
 const { EmailTheCode } = require('../src');
 const { startServer } = require('../src/server');
@@ -17,6 +18,9 @@ Usage:
   emailthecode send --from <address> --to <address[,address]> --subject <text> (--html <html> | --text <text>)
   emailthecode doctor [--domain example.com] [--selector emailthecode]
   emailthecode setup [--domain example.com --ip 203.0.113.10 --out dnsupdate.html]
+  emailthecode install [installer options]       (deploy/install.sh)
+  emailthecode agent-install [--plan|--apply|--verify|--uninstall] [--json]
+  emailthecode config [options]                  (deploy/change-configs.sh)
 
 Setup options:
   --domain <name>        Mail domain (or EMAILTHECODE_DOMAIN / EMAIL_FROM)
@@ -25,7 +29,7 @@ Setup options:
   --dkim-selector <name> DKIM selector (default emailthecode)
   --dkim-key-file <path> OpenDKIM public key file (default /etc/opendkim/keys/<domain>/<selector>.txt)
   --dkim-key <value>     DKIM public key value
-  --spf-include <domain> Comma-separated SPF include domains (e.g. spf.resend.com)
+  --spf-include <domain> Comma-separated SPF include domains (e.g. spf.example.com)
   --spf <value>          Full SPF record (overrides --ip/--spf-include)
   --dmarc <value>        DMARC record (default "v=DMARC1; p=none;")
   --extra-a <host=ip>    Extra A record(s), comma-separated
@@ -267,6 +271,30 @@ async function main() {
   const command = args.shift();
   if (!command || command === '-h' || command === '--help' || command === 'help') {
     usage();
+    return;
+  }
+  if (command === 'install' || command === 'agent-install' || command === 'config') {
+    const scripts = {
+      install: 'install.sh',
+      'agent-install': 'agent-install.sh',
+      config: 'change-configs.sh',
+    };
+    const script = path.join(__dirname, '..', 'deploy', scripts[command]);
+    if (!fs.existsSync(script)) {
+      console.error('emailthecode: installer script not found at ' + script);
+      process.exitCode = 2;
+      return;
+    }
+    const result = spawnSync('/bin/bash', [script, ...args], {
+      stdio: 'inherit',
+      env: { ...process.env, EMAILTHECODE_CLI: '1' },
+    });
+    if (result.error) {
+      console.error('emailthecode:', result.error.message);
+      process.exitCode = 1;
+      return;
+    }
+    process.exitCode = typeof result.status === 'number' ? result.status : 1;
     return;
   }
   if (command === 'setup') return setup(args);

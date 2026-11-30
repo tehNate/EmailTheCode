@@ -2,33 +2,64 @@
 
 **Self-hosted, Resend-shaped transactional email for Node.js.**
 
-EmailTheCode is a small email SDK and HTTP API that sends through your own SMTP
-relay or local `sendmail` binary. It keeps the developer experience of a hosted
+EmailTheCode is a small email SDK and HTTP API that sends through your own
+local Postfix or an SMTP relay. It keeps the developer experience of a hosted
 email API while leaving delivery, logs, and infrastructure under your control.
+Version 0.3.0 adds a one-command installer for **local Postfix + OpenDKIM**
+(no relay mode).
 
 - No vendor account required
 - Resend-shaped `POST /emails` API
-- SMTP relay or local Postfix/`sendmail` delivery
+- One-command Ubuntu/Debian installer: local Postfix + OpenDKIM + DNS walkthrough
+- SMTP relay or local Postfix/`sendmail` delivery in the SDK
 - Bearer-token HTTP API with JSONL send log
-- CLI for `serve`, `send`, and DNS/SMTP `doctor`
+- CLI for `serve`, `send`, DNS/SMTP `doctor`, `setup`, `install`, and `config`
 - No tracking pixels, no remote templating, no vendor lock-in
 
 ## Install
 
-Latest (0.2.0, GitHub release):
+Current source version: **0.3.0**. The npm registry currently has **0.1.0**;
+0.2.0/0.3.0 npm/GitHub release publication is pending. Requires Node.js 18 or
+newer.
+
+### One-command server install (Ubuntu/Debian)
+
+From a checkout:
 
 ```bash
-npm install https://github.com/tehNate/EmailTheCode/releases/download/v0.2.0/emailthecode-0.2.0.tgz
+sudo bash deploy/install.sh
 ```
 
-Or from the tag:
+The installer prompts for the sending domain, public IP, DNS/PTR providers,
+DKIM selector, DMARC policy, test recipient, API host, and optional nginx/TLS.
+It configures **local Postfix + OpenDKIM only** (loopback, no relay), creates a
+hardened systemd service, and writes a DNS walkthrough to
+`/etc/emailthecode/dnsupdate.html`.
+
+Non-interactive / agent mode:
 
 ```bash
-npm install github:tehNate/EmailTheCode#v0.2.0
+sudo bash deploy/agent-install.sh --apply --json \
+  --domain example.com \
+  --ip 203.0.113.10 \
+  --test-recipient you@example.net
 ```
 
-The npm registry currently has **0.1.0** (`npm install emailthecode`); the
-0.2.0 npm publish is on hold. Requires Node.js 18 or newer.
+Preview with `--plan` or `--root /tmp/opencode/stage --json`. See
+[`docs/INSTALL.md`](docs/INSTALL.md) and
+[`docs/AGENT_INSTALL.md`](docs/AGENT_INSTALL.md).
+
+### Library / existing app
+
+```bash
+npm install emailthecode
+```
+
+Or from a checkout:
+
+```bash
+npm install
+```
 
 ## Quick start
 
@@ -55,9 +86,19 @@ const mail = new Resend();
 
 ## Delivery modes
 
-### 1. Local sendmail / Postfix
+### 1. Local Postfix + OpenDKIM (installer)
 
-If no SMTP host is configured, EmailTheCode invokes `/usr/sbin/sendmail` with the
+The 0.3.0 installer configures a send-only Postfix on loopback and OpenDKIM
+signing on `127.0.0.1:12301`. The API sends through `127.0.0.1:25`; Postfix signs
+and delivers directly. No external relay, no open relay, no MX changes.
+
+```bash
+sudo bash deploy/install.sh
+```
+
+### 2. Local sendmail / Postfix (SDK default)
+
+If no SMTP host is configured, the SDK invokes `/usr/sbin/sendmail` with the
 message on stdin. This is the simplest setup on a server that already runs
 Postfix:
 
@@ -65,9 +106,10 @@ Postfix:
 sudo apt-get install postfix mailutils
 ```
 
-### 2. SMTP relay
+### 3. SMTP relay (SDK-only; not configured by the installer)
 
-Set an SMTP host to use a local or remote relay:
+Set an SMTP host to use a local or remote relay. The 0.3.0 installer does not
+offer or configure this mode.
 
 ```bash
 EMAILTHECODE_SMTP_HOST=smtp.example.com
@@ -155,13 +197,23 @@ emailthecode doctor --domain example.com --selector emailthecode
 
 # Generate a ready-to-send DNS instruction page from your live config
 emailthecode setup --domain example.com --out dnsupdate.html
+
+# Install/upgrade the local Postfix + OpenDKIM host (wizard)
+sudo emailthecode install
+
+# Non-interactive agent installer
+sudo emailthecode agent-install --plan --json --domain example.com --ip 203.0.113.10 --test-recipient you@example.net
+
+# Edit an existing installation (menu or flags)
+sudo emailthecode config --dmarc-policy quarantine --restart
 ```
 
 `emailthecode setup` auto-detects the mail host, public IP, DKIM key, SPF
 includes, and DMARC policy. The generated page is self-contained (copy buttons,
-copy-all, `.txt` download, verification commands) and contains only public DNS
-data. The same page is served by the API at `GET /setup` (and
-`GET /setup?format=txt`), populated from the environment.
+copy-all, `.txt` download, verification commands, A/AAAA, SPF, DKIM, DMARC, PTR
+and provider steps) and contains only public DNS data. The same page is served
+by the API at `GET /setup` (and `GET /setup?format=txt`), populated from the
+environment.
 
 ```bash
 # Serve the setup page from the running API
@@ -169,7 +221,9 @@ curl -s http://127.0.0.1:3100/setup | less
 curl -s 'http://127.0.0.1:3100/setup?format=txt'
 ```
 
-See [`docs/SETUP.md`](docs/SETUP.md) for every option and environment variable.
+See [`docs/SETUP.md`](docs/SETUP.md) for every option and environment variable,
+[`docs/INSTALL.md`](docs/INSTALL.md) for the server installer, and
+[`docs/AGENT_INSTALL.md`](docs/AGENT_INSTALL.md) for automation.
 
 ## Configuration
 
@@ -189,20 +243,27 @@ See [`docs/SETUP.md`](docs/SETUP.md) for every option and environment variable.
 
 ## DNS and deliverability
 
-A sending domain needs SPF, DKIM, DMARC, and a matching PTR record. See
-[`docs/DNS.md`](docs/DNS.md) and
+A sending domain needs SPF, DKIM, DMARC, and a matching PTR record. The 0.3.0
+installer generates a provider-specific walkthrough at
+`/etc/emailthecode/dnsupdate.html`. See [`docs/INSTALL.md`](docs/INSTALL.md),
+[`docs/DNS.md`](docs/DNS.md), and
 [`docs/POSTFIX-OPENDKIM.md`](docs/POSTFIX-OPENDKIM.md) for copy-paste templates.
 
 ## Security notes
 
 - The API binds to `127.0.0.1` by default. Put it behind a TLS reverse proxy if
-  you expose it.
+  you expose it. The installer can configure nginx + certbot.
 - Set `EMAILTHECODE_ALLOWED_FROM_DOMAINS` in production. An empty value allows any
   sender domain that can reach the API.
 - The in-memory rate limiter is per process; use a shared limiter if you run
   multiple instances.
 - The JSONL log stores metadata only (id, queue id, from, recipients, subject,
   status, timestamp), not message bodies.
+- The installer writes `/etc/emailthecode/emailthecode.env` as mode `600` and
+  never prints the API key or DKIM private key. `install-report.json` and the
+  DNS page contain no secrets.
+- Postfix is send-only (`inet_interfaces = loopback-only`); there is no open
+  relay. Do not change MX records on the send-only host.
 - Never commit `.env` files, SMTP passwords, API keys, DKIM private keys, or
   seed phrases.
 

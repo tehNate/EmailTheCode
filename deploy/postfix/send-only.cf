@@ -1,0 +1,25 @@
+# EmailTheCode send-only Postfix settings.
+#
+# These values are applied with `postconf -e` by the installer. This file is
+# kept as a readable template/reference. It deliberately does not change MX
+# records, does not enable inbound SMTP on a public interface, and does not
+# configure a relay.
+myhostname = @@MAIL_HOST@@
+mydomain = @@MAIL_DOMAIN@@
+myorigin = $myhostname
+
+# Send-only: listen on loopback for the local EmailTheCode API. This is not an
+# open relay and does not accept mail from the network.
+inet_interfaces = loopback-only
+mydestination = localhost
+mynetworks = 127.0.0.0/8 [::1]/128
+
+# Sign every locally submitted message with OpenDKIM.
+smtpd_milters = inet:127.0.0.1:12301
+non_smtpd_milters = inet:127.0.0.1:12301
+milter_default_action = accept
+milter_protocol = 6
+
+# Opportunistic TLS for outbound delivery.
+smtp_tls_security_level = may
+smtp_tls_CApath = /etc/ssl/certs

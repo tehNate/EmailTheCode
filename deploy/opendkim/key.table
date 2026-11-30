@@ -1,0 +1,2 @@
+# selector  domain:selector:private-key-path
+@@DKIM_SELECTOR@@ @@MAIL_DOMAIN@@:@@DKIM_SELECTOR@@:@@KEY_DIR@@/@@DKIM_SELECTOR@@.private

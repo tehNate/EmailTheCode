@@ -24,8 +24,8 @@ const COCO = {
   ipv6: '2001:db8::1',
   dkimSelector: 'coco',
   dkimKey: 'TEST_DKIM_KEY_PLACEHOLDER',
-  spf: 'v=spf1 ip4:203.0.113.10 include:spf.resend.com ~all',
-  spfNote: 'Transition-safe: keeps Resend authorized during the cutover.',
+  spf: 'v=spf1 ip4:203.0.113.10 include:spf.example.com ~all',
+  spfNote: 'Transition-safe: keep the old relay authorized during the cutover.',
   dmarc: 'v=DMARC1; p=none;',
   dmarcNote: 'Start at p=none and monitor.',
   extraA: [{ host: 'batch', value: '' }],
@@ -45,6 +45,7 @@ test('builds DNS records from the config', () => {
   assert.equal(dkimHost, 'coco._domainkey');
   const byLabel = Object.fromEntries(rows.map((r) => [r.label, r]));
   assert.equal(byLabel['Mail host'].value, '203.0.113.10');
+  assert.equal(byLabel['Mail host (IPv6)'].value, '2001:db8::1');
   assert.equal(byLabel['Extra A'].host, 'batch');
   assert.equal(byLabel['Extra A'].value, '203.0.113.10');
   assert.equal(byLabel.SPF.value, COCO.spf);
@@ -58,14 +59,21 @@ test('relativeHost renders the apex as @', () => {
   assert.equal(mail.host, '@');
 });
 
+test('omits the AAAA row when no IPv6 is configured', () => {
+  const { rows } = recordsFor({ domain: 'example.com', ip: '203.0.113.10' });
+  assert.equal(rows.some((r) => r.type === 'AAAA'), false);
+});
+
 test('renders a self-contained page with the records and copy controls', () => {
   const html = renderSetupPage(COCO);
   assert.match(html, /^<!DOCTYPE html>/);
   assert.match(html, /cocoio\.cc/);
   assert.match(html, /mail\.cocoio\.cc/);
   assert.match(html, /203\.0\.113\.10/);
+  assert.match(html, /AAAA/);
+  assert.match(html, /2001:db8::1/);
   assert.match(html, /coco\._domainkey/);
-  assert.match(html, /spf\.resend\.com/);
+  assert.match(html, /spf\.example\.com/);
   assert.match(html, /_dmarc/);
   assert.match(html, /copyId\(/);
   assert.match(html, /downloadTxt\(/);
@@ -86,6 +94,8 @@ test('renders the plain-text records', () => {
   const text = renderSetupText(COCO);
   assert.match(text, /^CoCo Mail DNS setup — cocoio\.cc/m);
   assert.match(text, /A\s+mail\s+203\.0\.113\.10/);
+  assert.match(text, /AAAA\s+mail\s+2001:db8::1/);
+  assert.match(text, /dig \+short AAAA mail\.cocoio\.cc/);
   assert.match(text, /TXT\s+_dmarc\s+v=DMARC1; p=none;/);
   assert.match(text, /Hetzner Cloud PTR \(skipped\)/);
   assert.match(text, /dig \+short A batch\.cocoio\.cc/);
@@ -108,7 +118,7 @@ test('setupConfigFromEnv reads EMAILTHECODE_* and legacy names', () => {
     EMAILTHECODE_DOMAIN: 'example.com',
     EMAILTHECODE_PUBLIC_IP: '203.0.113.9',
     EMAILTHECODE_DKIM_SELECTOR: 'mail',
-    EMAILTHECODE_SPF_INCLUDE: 'spf.resend.com,_spf.google.com',
+    EMAILTHECODE_SPF_INCLUDE: 'spf.example.com,_spf.google.com',
     EMAILTHECODE_EXTRA_A: 'batch=,www=203.0.113.10',
     EMAILTHECODE_DMARC: 'v=DMARC1; p=quarantine;',
     EMAILTHECODE_PTR_SKIPPED: 'true',
@@ -117,7 +127,7 @@ test('setupConfigFromEnv reads EMAILTHECODE_* and legacy names', () => {
   assert.equal(cfg.mailHost, 'mail.example.com');
   assert.equal(cfg.ip, '203.0.113.9');
   assert.equal(cfg.dkimSelector, 'mail');
-  assert.equal(cfg.spf, 'v=spf1 ip4:203.0.113.9 include:spf.resend.com include:_spf.google.com ~all');
+  assert.equal(cfg.spf, 'v=spf1 ip4:203.0.113.9 include:spf.example.com include:_spf.google.com ~all');
   assert.deepEqual(cfg.extraA, [
     { host: 'batch', value: '' },
     { host: 'www', value: '203.0.113.10' },

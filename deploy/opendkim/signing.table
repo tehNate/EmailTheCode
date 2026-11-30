@@ -1,0 +1,2 @@
+# Sign all mail from the configured domain with the managed key.
+*@@MAIL_DOMAIN@@ @@DKIM_SELECTOR@@

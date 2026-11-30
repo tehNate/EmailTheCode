@@ -6,6 +6,11 @@ add, copy buttons, a copy-all block, a `.txt` download, and verification
 commands. It contains only public DNS data — no keys, tokens, or private
 material.
 
+For a full server install (local Postfix + OpenDKIM, systemd, nginx/TLS, and
+this page), use [`INSTALL.md`](INSTALL.md) or the agent guide
+[`AGENT_INSTALL.md`](AGENT_INSTALL.md). This document covers the standalone
+`setup` command and the public `GET /setup` route.
+
 ## CLI
 
 ```bash
@@ -23,7 +28,7 @@ With no flags it reads the environment (below), detects the public IPv4 from
 | `--domain <name>` | Mail domain (or `EMAILTHECODE_DOMAIN` / `EMAIL_FROM`) |
 | `--mail-host <name>` | Mail hostname (default `mail.<domain>`) |
 | `--ip <address>` | Public IPv4 (or `EMAILTHECODE_PUBLIC_IP`; auto-detect fallback) |
-| `--ipv6 <address>` | Optional IPv6 address shown in the PTR note |
+| `--ipv6 <address>` | Optional IPv6 address; adds an AAAA row and the PTR note |
 | `--dkim-selector <name>` | DKIM selector (default `emailthecode`) |
 | `--dkim-key-file <path>` | OpenDKIM public key file |
 | `--dkim-key <value>` | DKIM public key value (overrides the file) |
@@ -58,7 +63,7 @@ emailthecode setup \
   --dkim-selector mail \
   --provider Namecheap \
   --provider-steps 'Domain List → example.com → Manage → Advanced DNS' \
-  --spf-include spf.resend.com \
+  --spf-include spf.example.com \
   --ptr-provider 'Hetzner Cloud' \
   --extra-a 'batch=' \
   --out dnsupdate.html
@@ -86,7 +91,7 @@ The route is public (it is public DNS data) and sends
 | `EMAILTHECODE_DOMAIN` | Mail domain (falls back to the domain in `EMAIL_FROM`) |
 | `EMAILTHECODE_MAIL_HOST` | Mail hostname |
 | `EMAILTHECODE_PUBLIC_IP` | Public IPv4 for the A record and SPF |
-| `EMAILTHECODE_IPV6` | Optional IPv6 address |
+| `EMAILTHECODE_IPV6` | Optional IPv6 for the AAAA record and PTR note |
 | `EMAILTHECODE_DKIM_SELECTOR` | DKIM selector |
 | `EMAILTHECODE_DKIM_KEY` / `_FILE` | DKIM public key value or file |
 | `EMAILTHECODE_SPF` / `_INCLUDE` / `_NOTE` | SPF record, include list, note |
@@ -98,6 +103,10 @@ The route is public (it is public DNS data) and sends
 | `EMAILTHECODE_SEND_ONLY` | `false` hides the do-not-change-MX warning |
 | `EMAILTHECODE_SETUP_NOTE` / `_NOTES` | Note / pipe-separated notes |
 | `EMAILTHECODE_BRAND` | Page brand |
+| `EMAILTHECODE_TEST_HOST` / `_TEST_RECIPIENT` | Used by the installer/verifier, not required by `setup` |
+
+The installer also writes `EMAILTHECODE_NGINX`, `_TLS`, `_CERTBOT_EMAIL`, and
+`_NODE_MAJOR` into `dns.env` so `change-configs.sh` can preserve them.
 
 ## Safety
 
@@ -105,6 +114,8 @@ The route is public (it is public DNS data) and sends
 - Do not add an MX record for the mail host on a send-only server.
 - PTR is set at the hosting provider, not the DNS provider.
 - The page is marked `noindex,nofollow`; delete it after setup if you prefer.
+- The installer writes the page to `/etc/emailthecode/dnsupdate.html` (plus a
+  `.txt` version) and leaves it out of the API key/secret files.
 
 ## Tests
 

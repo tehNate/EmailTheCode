@@ -1,0 +1,46 @@
+[Unit]
+Description=EmailTheCode transactional email API
+Documentation=file://@@APP_DIR@@/README.md
+After=network-online.target postfix.service opendkim.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@@USER@@
+Group=@@GROUP@@
+WorkingDirectory=@@APP_DIR@@
+EnvironmentFile=@@ENV_DIR@@/emailthecode.env
+EnvironmentFile=-@@ENV_DIR@@/dns.env
+ExecStart=@@NODE_BIN@@ @@APP_DIR@@/bin/emailthecode.js serve
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+KillSignal=SIGTERM
+UMask=0077
+
+# Sandboxing. The process only needs loopback networking, its log directory,
+# and read-only access to the application and configuration files.
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RemoveIPC=true
+ReadWritePaths=@@LOG_DIR@@
+
+[Install]
+WantedBy=multi-user.target

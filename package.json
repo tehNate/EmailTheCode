@@ -1,13 +1,15 @@
 {
   "name": "emailthecode",
-  "version": "0.2.0",
-  "description": "Self-hosted, Resend-shaped transactional email API and Node.js client.",
+  "version": "0.3.0",
+  "description": "Self-hosted, Resend-shaped transactional email API and Node.js client, with a local Postfix + OpenDKIM installer.",
   "keywords": [
     "email",
     "transactional-email",
     "smtp",
     "postfix",
     "sendmail",
+    "opendkim",
+    "dkim",
     "self-hosted",
     "resend-alternative"
   ],
@@ -30,6 +32,7 @@
   "files": [
     "src/",
     "bin/",
+    "deploy/",
     "types/",
     "docs/",
     "README.md",
