@@ -983,6 +983,19 @@ EOF
   fi
 
   if is_staging; then
+    add_check "opendkim_testkey" skip "staging mode: DNS key check skipped" 0
+  elif command_exists opendkim-testkey; then
+    local tk
+    if tk=$(opendkim-testkey -d "$MAIL_DOMAIN" -s "$DKIM_SELECTOR" -x "$OPENDKIM_CONF" 2>&1); then
+      add_check "opendkim_testkey" pass "opendkim-testkey verified the published DNS key" 0
+    else
+      add_check "opendkim_testkey" fail "opendkim-testkey: $(printf '%s' "$tk" | tr '\n' ' ' | head -c 220)" 0
+    fi
+  else
+    add_check "opendkim_testkey" skip "opendkim-testkey is not available" 0
+  fi
+
+  if is_staging; then
     add_check "opendkim_active" skip "staging mode: opendkim was not restarted" 0
   elif service_active opendkim; then
     add_check "opendkim_active" pass "opendkim.service is active" 1

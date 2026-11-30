@@ -247,7 +247,8 @@ Exit 4 if any check fails. Checks include:
   `local_postfix` (loopback).
 - `systemd_unit`, `service_active`.
 - `postfix_loopback`, `postfix_milter` (12301), `postfix_relay` empty.
-- `opendkim_config`, `dkim_key`, `dkim_signing`, `opendkim_active`.
+- `opendkim_config`, `opendkim_testkey` (published DNS key), `dkim_key`,
+  `dkim_signing`, `opendkim_active`.
 - `nginx`, `nginx_config_test`.
 - `api_health`, `doctor`.
 - `dns_a`, `dns_aaaa`, `dns_spf`, `dns_spf_count`, `dns_dkim`, `dns_dmarc`,

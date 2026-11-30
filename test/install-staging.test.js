@@ -147,6 +147,7 @@ test('staging apply generates a complete local Postfix + OpenDKIM installation',
     assert.equal(checks.env_permissions, 'pass');
     assert.equal(checks.dkim_key, 'pass');
     assert.equal(checks.dkim_signing, 'pass');
+    assert.equal(checks.opendkim_testkey, 'skip');
     assert.equal(checks.postfix_loopback, 'pass');
     assert.equal(checks.opendkim_config, 'pass');
     assert.equal(checks.service_active, 'skip');
